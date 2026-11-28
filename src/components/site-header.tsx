@@ -24,7 +24,6 @@ export function SiteHeader() {
       }
     })();
   }, []);
-  console.log(isAdmin);
 
   useEffect(() => {
     if (!open) return;

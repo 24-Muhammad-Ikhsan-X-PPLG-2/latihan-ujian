@@ -1,5 +1,6 @@
 "use client";
 
+import { Auth } from "@/lib/auth";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -13,6 +14,17 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const closeMenu = () => setOpen(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      const user = await Auth.getAdminUser();
+      if (user) {
+        setIsAdmin(true);
+      }
+    })();
+  }, []);
+  console.log(isAdmin);
 
   useEffect(() => {
     if (!open) return;
@@ -36,7 +48,11 @@ export function SiteHeader() {
       </div>
 
       <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-4 py-4 sm:px-6">
-        <Link href="/" onClick={closeMenu} className="group flex items-center gap-3">
+        <Link
+          href="/"
+          onClick={closeMenu}
+          className="group flex items-center gap-3"
+        >
           <span className="grid h-10 w-10 place-items-center border border-ink bg-accent font-display text-xl italic leading-none text-white transition duration-300 group-hover:-rotate-6">
             P
           </span>
@@ -52,7 +68,8 @@ export function SiteHeader() {
 
         <nav className="hidden items-center gap-0.5 md:flex sm:gap-1">
           {navItems.map((item, index) => {
-            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const active =
+              pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
               <Link
                 key={item.href}
@@ -61,7 +78,9 @@ export function SiteHeader() {
                   active ? "text-accent" : "text-ink-soft hover:text-ink"
                 }`}
               >
-                <span className={`text-[8px] ${active ? "text-accent" : "text-muted/60"}`}>
+                <span
+                  className={`text-[8px] ${active ? "text-accent" : "text-muted/60"}`}
+                >
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <span className="border-b border-transparent pb-0.5 group-hover:border-current">
@@ -71,7 +90,7 @@ export function SiteHeader() {
             );
           })}
           <Link
-            href="/login"
+            href={isAdmin ? "/admin" : "/login"}
             className={`ml-1 flex items-center gap-1 border px-2.5 py-2 font-mono text-[9px] uppercase tracking-[0.12em] transition sm:ml-2 sm:px-3 ${
               pathname.startsWith("/login")
                 ? "border-accent bg-accent text-white"
@@ -128,7 +147,9 @@ export function SiteHeader() {
 
             <nav className="flex flex-col">
               {navItems.map((item, index) => {
-                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                const active =
+                  pathname === item.href ||
+                  pathname.startsWith(`${item.href}/`);
                 return (
                   <Link
                     key={item.href}
@@ -142,7 +163,9 @@ export function SiteHeader() {
                       <span className="font-mono text-[9px] text-muted">
                         {String(index + 1).padStart(2, "0")}
                       </span>
-                      <span className="font-display text-2xl leading-none">{item.label}</span>
+                      <span className="font-display text-2xl leading-none">
+                        {item.label}
+                      </span>
                     </span>
                     <span aria-hidden className="font-mono text-xs">
                       {active ? "●" : "↗"}
@@ -153,7 +176,7 @@ export function SiteHeader() {
             </nav>
 
             <Link
-              href="/login"
+              href={isAdmin ? "/admin" : "/login"}
               onClick={closeMenu}
               className={`mt-4 flex items-center justify-between gap-3 border px-4 py-3 font-mono text-[10px] uppercase tracking-[0.14em] transition ${
                 pathname.startsWith("/login")

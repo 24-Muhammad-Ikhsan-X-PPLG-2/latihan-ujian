@@ -1,9 +1,15 @@
 import Link from "next/link";
 import { LoginForm } from "./login-form";
+import { getAdminUser } from "@/lib/admin";
+import { redirect } from "next/navigation";
 
 export const metadata = { title: "Masuk Admin" };
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const user = await getAdminUser();
+  if (user) {
+    redirect("/admin");
+  }
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 sm:py-16">
       <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-16">
@@ -17,7 +23,8 @@ export default function LoginPage() {
             <span className="italic text-accent">Dengan rapi.</span>
           </h1>
           <p className="mt-6 max-w-lg text-sm leading-7 text-ink-soft">
-            Masuk menggunakan akun admin yang sudah terdaftar di Supabase Auth dan tabel{" "}
+            Masuk menggunakan akun admin yang sudah terdaftar di Supabase Auth
+            dan tabel{" "}
             <code className="border border-ink/15 bg-paper-light px-1.5 py-0.5 font-mono text-xs">
               admin_users
             </code>
@@ -48,7 +55,9 @@ export default function LoginPage() {
             Admin only
           </span>
           <p className="eyebrow">Formulir masuk</p>
-          <h2 className="mt-2 font-display text-3xl leading-none">Masuk sebagai admin</h2>
+          <h2 className="mt-2 font-display text-3xl leading-none">
+            Masuk sebagai admin
+          </h2>
           <p className="mt-2 text-sm leading-6 text-muted">
             Gunakan email dan kata sandi yang sudah didaftarkan.
           </p>

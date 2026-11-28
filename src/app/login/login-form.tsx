@@ -23,6 +23,7 @@ export function LoginForm() {
           required
           placeholder="admin@pplg2.school.id"
           className="field"
+          defaultValue={state.email}
         />
       </div>
       <div>

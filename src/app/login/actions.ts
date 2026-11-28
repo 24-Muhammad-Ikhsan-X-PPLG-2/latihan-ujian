@@ -4,9 +4,12 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { errorMessage, textField } from "@/lib/utils";
 
-export type LoginState = { error: string | null };
+export type LoginState = { error: string | null; email?: string };
 
-export async function loginAction(_previous: LoginState, formData: FormData): Promise<LoginState> {
+export async function loginAction(
+  _previous: LoginState,
+  formData: FormData,
+): Promise<LoginState> {
   let email: string;
   let password: string;
   try {
@@ -17,16 +20,19 @@ export async function loginAction(_previous: LoginState, formData: FormData): Pr
   }
 
   const supabase = await createClient();
-  const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+  const { error: signInError } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
   if (signInError) {
-    return { error: "Email atau kata sandi salah." };
+    return { error: "Email atau kata sandi salah.", email };
   }
 
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    return { error: "Sesi tidak valid. Silakan coba lagi." };
+    return { error: "Sesi tidak valid. Silakan coba lagi.", email };
   }
 
   // Akun biasa tidak boleh masuk ke panel admin.
@@ -38,7 +44,7 @@ export async function loginAction(_previous: LoginState, formData: FormData): Pr
 
   if (!admin) {
     await supabase.auth.signOut();
-    return { error: "Akun ini tidak memiliki akses admin." };
+    return { error: "Akun ini tidak memiliki akses admin.", email };
   }
 
   redirect("/admin");

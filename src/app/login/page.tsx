@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 
 export const metadata = { title: "Masuk Admin" };
 
+export const instant = false;
+
 export default async function LoginPage() {
   const user = await getAdminUser();
   if (user) {
@@ -23,12 +25,8 @@ export default async function LoginPage() {
             <span className="italic text-accent">Dengan rapi.</span>
           </h1>
           <p className="mt-6 max-w-lg text-sm leading-7 text-ink-soft">
-            Masuk menggunakan akun admin yang sudah terdaftar di Supabase Auth
-            dan tabel{" "}
-            <code className="border border-ink/15 bg-paper-light px-1.5 py-0.5 font-mono text-xs">
-              admin_users
-            </code>
-            . Hanya akun terdaftar yang bisa menambah atau mengubah data.
+            Masuk ke dashboard administrasi untuk mengelola data dan informasi.
+            Akses hanya tersedia bagi pengguna yang memiliki akun terdaftar.
           </p>
 
           <div className="mt-8 max-w-md border border-ink/15 bg-paper-light p-5">

@@ -43,7 +43,6 @@ export type PublicOption = {
 export type PublicQuestion = {
   id: string;
   prompt: string;
-  explanation: string;
   sort_order: number;
   options: PublicOption[];
 };
@@ -68,3 +67,32 @@ export type Attempt = {
   created_at: string;
   quizzes?: Pick<Quiz, "title" | "slug"> | null;
 };
+
+export interface UploadSoalJSON {
+  judul?: string;
+  pilihan_ganda: PilihanGanda[];
+  essay?: Essay[];
+}
+
+export interface PilihanGanda {
+  nomor?: number;
+  pertanyaan: string;
+  pilihan: Pilihan;
+  jawaban: string;
+  pembahasan?: string;
+}
+
+export interface Pilihan {
+  A: string;
+  B: string;
+  C: string;
+  D: string;
+  E?: string;
+}
+
+export interface Essay {
+  nomor: number;
+  pertanyaan: string;
+  pokok_jawaban: string;
+  pembahasan: string;
+}

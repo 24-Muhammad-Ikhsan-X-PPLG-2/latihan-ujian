@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { assertAdmin } from "@/lib/admin";
+import { parseUploadSoalJson } from "@/lib/question-import";
 import { createClient } from "@/lib/supabase/server";
 import { checkboxField, errorMessage, slugField, textField } from "@/lib/utils";
 
@@ -160,4 +161,103 @@ export async function deleteQuestionAction(formData: FormData) {
   revalidatePath("/latihan");
   if (quizId) redirectQuiz(quizId, ok ? "success" : "error", message);
   redirectList(ok ? "success" : "error", message);
+}
+
+export async function importQuestionsAction(
+  quizId: string,
+  rawPayload: unknown,
+): Promise<{ ok: boolean; message: string }> {
+  try {
+    await assertAdmin();
+
+    const cleanQuizId = quizId.trim();
+    if (!cleanQuizId) {
+      return { ok: false, message: "ID paket latihan tidak valid." };
+    }
+
+    const parsed = parseUploadSoalJson(rawPayload);
+    if (parsed.fatalError) {
+      return { ok: false, message: parsed.fatalError };
+    }
+    if (parsed.invalidItems.length > 0) {
+      const first = parsed.invalidItems[0];
+      return {
+        ok: false,
+        message: `Terdapat ${parsed.invalidItems.length} soal tidak valid (Nomor ${first.nomor}: ${first.reason}).`,
+      };
+    }
+    if (parsed.validQuestions.length === 0) {
+      return { ok: false, message: "Tidak ada soal pilihan ganda yang dapat diimpor." };
+    }
+
+    const supabase = await createClient();
+
+    const { data: quiz, error: quizError } = await supabase
+      .from("quizzes")
+      .select("id")
+      .eq("id", cleanQuizId)
+      .maybeSingle();
+    if (quizError) throw quizError;
+    if (!quiz) {
+      return { ok: false, message: "Paket latihan tidak ditemukan." };
+    }
+
+    const { data: latestQuestion, error: latestError } = await supabase
+      .from("questions")
+      .select("sort_order")
+      .eq("quiz_id", cleanQuizId)
+      .order("sort_order", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (latestError) throw latestError;
+
+    const baseSortOrder = latestQuestion ? latestQuestion.sort_order + 1 : 1;
+
+    const questionRows = parsed.validQuestions.map((question, index) => ({
+      id: crypto.randomUUID(),
+      quiz_id: cleanQuizId,
+      prompt: question.prompt,
+      explanation: question.explanation,
+      sort_order: baseSortOrder + index,
+    }));
+
+    const { error: questionError } = await supabase.from("questions").insert(questionRows);
+    if (questionError) throw questionError;
+
+    const optionRows = parsed.validQuestions.flatMap((question, index) =>
+      question.options.map((option) => ({
+        question_id: questionRows[index].id,
+        label: option.label,
+        content: option.content,
+        is_correct: option.is_correct,
+        sort_order: option.sort_order,
+      })),
+    );
+
+    const { error: optionError } = await supabase.from("question_options").insert(optionRows);
+    if (optionError) {
+      // Hapus soal yang baru dimasukkan agar tidak ada soal yatim tanpa opsi.
+      await supabase
+        .from("questions")
+        .delete()
+        .in(
+          "id",
+          questionRows.map((row) => row.id),
+        );
+      throw optionError;
+    }
+
+    revalidatePath(`/admin/latihan/${cleanQuizId}`);
+    revalidatePath("/admin/latihan");
+    revalidatePath("/latihan");
+
+    const skippedNote =
+      parsed.essayCount > 0 ? ` (${parsed.essayCount} soal essay dilewati)` : "";
+    return {
+      ok: true,
+      message: `${parsed.validQuestions.length} soal berhasil diimpor${skippedNote}.`,
+    };
+  } catch (error) {
+    return { ok: false, message: errorMessage(error) };
+  }
 }

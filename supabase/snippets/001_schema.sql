@@ -229,10 +229,10 @@ drop policy if exists "quizzes_admin_write" on public.quizzes;
 create policy "quizzes_admin_write" on public.quizzes
   for all using (public.is_admin()) with check (public.is_admin());
 
--- -- questions: hanya soal dari kuis yang dipublikasikan -----------------
+-- -- questions: hanya soal dari kuis yang dipublikasikan (khusus anon; admin lewat questions_admin_write)
 drop policy if exists "questions_public_read" on public.questions;
 create policy "questions_public_read" on public.questions
-  for select using (
+  for select to anon using (
     exists (
       select 1 from public.quizzes
       where quizzes.id = questions.quiz_id and quizzes.is_published
@@ -241,12 +241,12 @@ create policy "questions_public_read" on public.questions
 
 drop policy if exists "questions_admin_write" on public.questions;
 create policy "questions_admin_write" on public.questions
-  for all using (public.is_admin()) with check (public.is_admin());
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 -- -- question_options ---------------------------------------------------
 drop policy if exists "question_options_public_read" on public.question_options;
 create policy "question_options_public_read" on public.question_options
-  for select using (
+  for select to anon using (
     exists (
       select 1
       from public.questions
@@ -257,7 +257,7 @@ create policy "question_options_public_read" on public.question_options
 
 drop policy if exists "question_options_admin_write" on public.question_options;
 create policy "question_options_admin_write" on public.question_options
-  for all using (public.is_admin()) with check (public.is_admin());
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 -- -- hasil latihan: tidak bisa dibaca/ditulis langsung oleh publik --------
 --    (semua akses lewat fungsi RPC di bawah, agar skor tidak bisa dipalsukan)
@@ -274,8 +274,14 @@ create policy "quiz_answers_admin_read" on public.quiz_answers
 -- =====================================================================
 grant usage on schema public to anon, authenticated;
 
-grant select on public.subjects, public.materials, public.quizzes,
-  public.questions, public.question_options to anon, authenticated;
+grant select on public.subjects, public.materials, public.quizzes to anon, authenticated;
+grant select on public.questions, public.question_options to authenticated;
+
+-- Batasi kolom yang dapat dibaca anon agar kunci jawaban (is_correct) dan
+-- pembahasan (explanation) tidak bocor lewat query langsung Supabase REST API.
+revoke select on public.questions, public.question_options from anon;
+grant select (id, quiz_id, prompt, sort_order, created_at) on public.questions to anon;
+grant select (id, question_id, label, content, sort_order) on public.question_options to anon;
 
 grant insert, update, delete on public.subjects, public.materials,
   public.quizzes, public.questions, public.question_options to authenticated;

@@ -4,7 +4,13 @@ import { QuizForm } from "@/components/admin/quiz-form";
 import { ConfirmButton, SubmitButton } from "@/components/confirm-button";
 import { SetupNotice } from "@/components/setup-notice";
 import { getAdminQuestions, getAdminQuiz, getAdminSubjects } from "@/lib/data";
-import { createQuestionAction, deleteQuestionAction, deleteQuizAction, updateQuizAction } from "../actions";
+import {
+  createQuestionAction,
+  deleteQuestionAction,
+  deleteQuizAction,
+  updateQuizAction,
+} from "../actions";
+import UploadSoal from "@/components/admin/upload-soal";
 
 export const metadata = { title: "Kelola Soal" };
 
@@ -76,7 +82,9 @@ export default async function QuizDetailPage({
         <div className="min-w-0 space-y-5">
           <section className="panel p-5 sm:p-6">
             <p className="eyebrow">Detail paket</p>
-            <h2 className="mt-1 font-display text-2xl leading-none">Pengaturan</h2>
+            <h2 className="mt-1 font-display text-2xl leading-none">
+              Pengaturan
+            </h2>
             <div className="mt-5">
               <QuizForm
                 subjects={subjects}
@@ -89,7 +97,9 @@ export default async function QuizDetailPage({
 
           <section className="border border-accent/30 bg-paper-light p-5 sm:p-6">
             <p className="eyebrow text-accent">Zona berbahaya</p>
-            <h2 className="mt-1 font-display text-2xl leading-none text-accent">Hapus paket</h2>
+            <h2 className="mt-1 font-display text-2xl leading-none text-accent">
+              Hapus paket
+            </h2>
             <p className="mt-2 font-mono text-[9px] leading-5 text-muted">
               Menghapus paket akan menghapus semua soal di dalamnya.
             </p>
@@ -106,11 +116,18 @@ export default async function QuizDetailPage({
 
         <div className="min-w-0 space-y-5">
           <section className="panel p-5 sm:p-6">
-            <p className="eyebrow">Soal baru</p>
-            <h2 className="mt-1 font-display text-2xl leading-none">Tambah soal</h2>
-            <p className="mt-2 font-mono text-[9px] leading-5 text-muted">
-              Tandai satu jawaban sebagai jawaban benar.
-            </p>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="eyebrow">Soal baru</p>
+                <h2 className="mt-1 font-display text-2xl leading-none">
+                  Tambah soal
+                </h2>
+                <p className="mt-2 font-mono text-[9px] leading-5 text-muted">
+                  Tandai satu jawaban sebagai jawaban benar.
+                </p>
+              </div>
+              <UploadSoal quizId={quiz.id} />
+            </div>
 
             <form action={createQuestionAction} className="mt-5 space-y-4">
               <input type="hidden" name="quiz_id" value={quiz.id} />
@@ -144,7 +161,9 @@ export default async function QuizDetailPage({
                         className="h-3.5 w-3.5 accent-[#2d4a39]"
                       />
                       Opsi {label}
-                      <span className="normal-case tracking-normal text-muted">(benar)</span>
+                      <span className="normal-case tracking-normal text-muted">
+                        (benar)
+                      </span>
                     </label>
                     <input
                       id={`option_${label}`}
@@ -161,9 +180,17 @@ export default async function QuizDetailPage({
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label htmlFor="explanation" className="label">
-                    Pembahasan <span className="font-normal normal-case tracking-normal text-muted">(opsional)</span>
+                    Pembahasan{" "}
+                    <span className="font-normal normal-case tracking-normal text-muted">
+                      (opsional)
+                    </span>
                   </label>
-                  <input id="explanation" name="explanation" maxLength={1000} className="field" />
+                  <input
+                    id="explanation"
+                    name="explanation"
+                    maxLength={1000}
+                    className="field"
+                  />
                 </div>
                 <div>
                   <label htmlFor="question_sort" className="label">
@@ -188,7 +215,9 @@ export default async function QuizDetailPage({
             <div className="flex items-end justify-between gap-3 border-b border-ink/15 pb-4">
               <div>
                 <p className="eyebrow">Daftar soal</p>
-                <h2 className="mt-1 font-display text-2xl leading-none">Soal tersimpan</h2>
+                <h2 className="mt-1 font-display text-2xl leading-none">
+                  Soal tersimpan
+                </h2>
               </div>
               <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
                 {questions.length} soal
@@ -202,20 +231,31 @@ export default async function QuizDetailPage({
                 </p>
               ) : (
                 questions.map((question, index) => {
-                  const correct = question.options.find((option) => option.is_correct);
+                  const correct = question.options.find(
+                    (option) => option.is_correct,
+                  );
                   return (
-                    <div key={question.id} className="border border-ink/15 bg-paper p-4">
+                    <div
+                      key={question.id}
+                      className="border border-ink/15 bg-paper p-4"
+                    >
                       <div className="flex items-start gap-3">
                         <span className="grid h-7 w-7 shrink-0 place-items-center border border-ink/20 font-mono text-[10px] text-ink-soft">
                           {String(index + 1).padStart(2, "0")}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium leading-6 text-ink">{question.prompt}</p>
+                          <p className="text-sm font-medium leading-6 text-ink">
+                            {question.prompt}
+                          </p>
                           <ul className="mt-2 space-y-1 font-mono text-[10px] leading-5 text-ink-soft">
                             {question.options.map((option) => (
                               <li
                                 key={option.id}
-                                className={option.is_correct ? "font-semibold text-moss" : ""}
+                                className={
+                                  option.is_correct
+                                    ? "font-semibold text-moss"
+                                    : ""
+                                }
                               >
                                 {option.label}. {option.content}
                                 {option.is_correct ? " ✓" : ""}

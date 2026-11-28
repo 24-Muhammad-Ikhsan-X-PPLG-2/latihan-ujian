@@ -88,12 +88,12 @@ export async function getQuestionCountByQuiz(): Promise<Record<string, number>> 
   return counts;
 }
 
-// Jawaban benar SENGAJA tidak diambil di sini agar tidak terkirim ke browser.
+// Kunci jawaban & pembahasan SENGAJA tidak diambil di sini agar tidak terkirim ke browser.
 export async function getPublicQuestions(quizId: string): Promise<PublicQuestion[]> {
   const supabase = await createClient();
   const { data: questions, error: questionError } = await supabase
     .from("questions")
-    .select("id,prompt,explanation,sort_order")
+    .select("id,prompt,sort_order")
     .eq("quiz_id", quizId)
     .order("sort_order")
     .order("created_at");
@@ -112,7 +112,6 @@ export async function getPublicQuestions(quizId: string): Promise<PublicQuestion
   return (questions ?? []).map((question) => ({
     id: question.id,
     prompt: question.prompt,
-    explanation: question.explanation,
     sort_order: question.sort_order,
     options: (options ?? [])
       .filter((option) => option.question_id === question.id)

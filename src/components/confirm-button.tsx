@@ -8,7 +8,11 @@ type Props = {
   className?: string;
 };
 
-export function ConfirmButton({ label, confirmText = "Yakin ingin melanjutkan?", className }: Props) {
+export function ConfirmButton({
+  label,
+  confirmText = "Yakin ingin melanjutkan?",
+  className,
+}: Props) {
   const { pending } = useFormStatus();
 
   return (
@@ -25,7 +29,13 @@ export function ConfirmButton({ label, confirmText = "Yakin ingin melanjutkan?",
   );
 }
 
-export function SubmitButton({ label, className }: { label: string; className?: string }) {
+export function SubmitButton({
+  label,
+  className,
+}: {
+  label: string;
+  className?: string;
+}) {
   const { pending } = useFormStatus();
   return (
     <button type="submit" disabled={pending} className={className ?? "btn"}>

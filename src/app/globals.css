@@ -1,26 +1,187 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-paper: #f1ede3;
+  --color-paper-light: #faf7ef;
+  --color-ink: #171410;
+  --color-ink-soft: #4d473d;
+  --color-muted: #776f61;
+  --color-line: #d6cfbf;
+  --color-accent: #cf4a25;
+  --color-accent-soft: #f2d8cd;
+  --color-moss: #2d4a39;
+  --color-highlight: #e7dc9b;
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-instrument-serif);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --background: #f1ede3;
+  --foreground: #171410;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+/* Butir kertas: tekstur halus supaya permukaan tidak terasa digital. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.035;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: var(--color-highlight);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+@layer components {
+  .eyebrow {
+    @apply font-mono text-[10px] font-medium uppercase tracking-[0.26em] text-muted;
+  }
+
+  .display {
+    @apply font-display font-normal tracking-[-0.025em];
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 border border-ink bg-ink px-5 py-3 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-paper transition duration-200 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#cf4a25];
+  }
+
+  .btn-accent {
+    @apply border-accent bg-accent text-white hover:shadow-[4px_4px_0_0_#171410];
+  }
+
+  .btn-outline {
+    @apply border-ink bg-transparent text-ink hover:bg-ink hover:text-paper hover:shadow-none;
+  }
+
+  .btn-ghost {
+    @apply border-line bg-transparent text-ink-soft hover:border-ink hover:text-ink hover:shadow-none;
+  }
+
+  .btn-danger {
+    @apply border-accent/40 bg-transparent text-accent hover:bg-accent hover:text-white hover:shadow-none;
+  }
+
+  .btn-sm {
+    @apply px-3 py-1.5 text-[9px];
+  }
+
+  .field {
+    @apply w-full border border-line bg-paper-light px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/60 focus:border-ink;
+  }
+
+  .label {
+    @apply mb-1.5 block font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-ink-soft;
+  }
+
+  .panel {
+    @apply border border-ink/15 bg-paper-light;
+  }
+
+  .panel-strong {
+    @apply border border-ink bg-paper-light shadow-[6px_6px_0_0_#171410];
+  }
+
+  .badge {
+    @apply inline-flex items-center border px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.14em];
+  }
+
+  .badge-live {
+    @apply border-moss/30 bg-moss/10 text-moss;
+  }
+
+  .badge-draft {
+    @apply border-line bg-paper text-muted;
+  }
+
+  .stamp {
+    @apply inline-flex items-center justify-center border-2 border-accent px-3 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-accent;
+    transform: rotate(-4deg);
+  }
+
+  .link-line {
+    position: relative;
+  }
+
+  .link-line::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 100%;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
+  }
+
+  .link-line:hover::after {
+    transform: scaleX(1);
+  }
+
+  .rule {
+    @apply border-t border-ink/15;
+  }
+
+  .editorial-table {
+    @apply w-full text-left text-sm;
+  }
+
+  .editorial-table thead {
+    @apply border-b border-ink/20 font-mono text-[9px] uppercase tracking-[0.16em] text-muted;
+  }
+
+  .editorial-table th {
+    @apply px-3 py-2.5 font-medium;
+  }
+
+  .editorial-table tbody {
+    @apply divide-y divide-ink/10;
+  }
+
+  .editorial-table td {
+    @apply px-3 py-3.5 align-top;
+  }
+}
+
+/* Garis bantu tipis di tepi halaman, seperti margin buku catatan. */
+.page-rail {
+  background-image: linear-gradient(to right, transparent calc(100% - 1px), rgba(23, 20, 16, 0.08) 1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

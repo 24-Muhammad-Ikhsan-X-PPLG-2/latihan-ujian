@@ -1,11 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MaterialContent } from "@/components/material-content";
+import ReactMarkdown from "react-markdown";
 import { SetupNotice } from "@/components/setup-notice";
 import { getMaterialBySlug, getPublishedQuizzes } from "@/lib/data";
 import { formatDate } from "@/lib/utils";
+import remarkGfm from "remark-gfm";
 
-export default async function MaterialDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function MaterialDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = await params;
 
   let material: Awaited<ReturnType<typeof getMaterialBySlug>> = null;
@@ -13,7 +18,10 @@ export default async function MaterialDetailPage({ params }: { params: Promise<{
   let setupError: string | null = null;
 
   try {
-    [material, quizzes] = await Promise.all([getMaterialBySlug(slug), getPublishedQuizzes()]);
+    [material, quizzes] = await Promise.all([
+      getMaterialBySlug(slug),
+      getPublishedQuizzes(),
+    ]);
   } catch (error) {
     setupError = error instanceof Error ? error.message : "Unknown error";
   }
@@ -27,8 +35,13 @@ export default async function MaterialDetailPage({ params }: { params: Promise<{
   }
   if (!material) notFound();
 
-  const related = quizzes.filter((quiz) => quiz.subject_id === material.subject_id);
-  const readingMinutes = Math.max(1, Math.ceil(material.content.split(/\s+/).filter(Boolean).length / 180));
+  const related = quizzes.filter(
+    (quiz) => quiz.subject_id === material.subject_id,
+  );
+  const readingMinutes = Math.max(
+    1,
+    Math.ceil(material.content.split(/\s+/).filter(Boolean).length / 180),
+  );
 
   return (
     <div>
@@ -43,7 +56,8 @@ export default async function MaterialDetailPage({ params }: { params: Promise<{
 
           <div className="mt-7 flex flex-wrap items-center gap-3 font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
             <span className="border border-ink/20 px-2 py-1 text-ink-soft">
-              {material.subjects?.emoji ?? "📘"} {material.subjects?.name ?? "Umum"}
+              {material.subjects?.emoji ?? "📘"}{" "}
+              {material.subjects?.name ?? "Umum"}
             </span>
             <span>Materi bacaan</span>
             <span aria-hidden>·</span>
@@ -55,7 +69,9 @@ export default async function MaterialDetailPage({ params }: { params: Promise<{
               {material.title}
             </h1>
             <div className="border-l border-ink/15 pl-5">
-              <p className="text-sm leading-7 text-ink-soft">{material.summary}</p>
+              <p className="text-sm leading-7 text-ink-soft">
+                {material.summary}
+              </p>
               <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
                 {formatDate(material.created_at)}
               </p>
@@ -76,7 +92,9 @@ export default async function MaterialDetailPage({ params }: { params: Promise<{
             <dl className="mt-6 space-y-3 border-t border-ink/15 pt-4 font-mono text-[9px] uppercase tracking-[0.14em]">
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">Mapel</dt>
-                <dd className="text-right text-ink-soft">{material.subjects?.name ?? "Umum"}</dd>
+                <dd className="text-right text-ink-soft">
+                  {material.subjects?.name ?? "Umum"}
+                </dd>
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">Jenis</dt>
@@ -90,8 +108,10 @@ export default async function MaterialDetailPage({ params }: { params: Promise<{
             <span className="stamp mt-6 inline-flex">Baca dulu</span>
           </aside>
 
-          <article className="border border-ink/15 bg-paper-light px-5 py-8 sm:px-9 sm:py-11">
-            <MaterialContent content={material.content} />
+          <article className="border border-ink/15 bg-paper-light px-5 py-8 sm:px-9 sm:py-11 prose prose-neutral max-w-none">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+              {material.content}
+            </ReactMarkdown>
           </article>
         </div>
 
@@ -101,12 +121,17 @@ export default async function MaterialDetailPage({ params }: { params: Promise<{
               <div>
                 <p className="eyebrow text-paper/45">Langkah berikutnya</p>
                 <h2 className="mt-2 font-display text-3xl leading-none sm:text-4xl">
-                  Sudah paham? <span className="italic text-highlight">Uji sekarang.</span>
+                  Sudah paham?{" "}
+                  <span className="italic text-highlight">Uji sekarang.</span>
                 </h2>
               </div>
               <div className="flex flex-wrap gap-2">
                 {related.map((quiz) => (
-                  <Link key={quiz.id} href={`/latihan/${quiz.slug}`} className="btn btn-accent">
+                  <Link
+                    key={quiz.id}
+                    href={`/latihan/${quiz.slug}`}
+                    className="btn btn-accent"
+                  >
                     {quiz.title} →
                   </Link>
                 ))}

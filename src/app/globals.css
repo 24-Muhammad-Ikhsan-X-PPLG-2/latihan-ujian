@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
 @theme inline {
   --color-paper: #f1ede3;
@@ -169,7 +170,11 @@ body::before {
 
 /* Garis bantu tipis di tepi halaman, seperti margin buku catatan. */
 .page-rail {
-  background-image: linear-gradient(to right, transparent calc(100% - 1px), rgba(23, 20, 16, 0.08) 1px);
+  background-image: linear-gradient(
+    to right,
+    transparent calc(100% - 1px),
+    rgba(23, 20, 16, 0.08) 1px
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -4,7 +4,7 @@ import ReactMarkdown from "react-markdown";
 import { SetupNotice } from "@/components/setup-notice";
 import { getMaterialBySlug, getPublishedQuizzes } from "@/lib/data";
 import { formatDate } from "@/lib/utils";
-import remarkGfm from "remark-gfm";
+import MarkdownRender from "@/components/MarkdownRender";
 
 export default async function MaterialDetailPage({
   params,
@@ -109,9 +109,7 @@ export default async function MaterialDetailPage({
           </aside>
 
           <article className="border border-ink/15 bg-paper-light px-5 py-8 sm:px-9 sm:py-11 prose prose-neutral max-w-none">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>
-              {material.content}
-            </ReactMarkdown>
+            <MarkdownRender>{material.content}</MarkdownRender>
           </article>
         </div>
 

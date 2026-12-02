@@ -379,7 +379,7 @@ export function QuizRunner({
                   {option.label}
                 </span>
                 <span className="pt-1 text-sm leading-6 text-ink sm:text-[15px]">
-                  {option.content}
+                  <MathText text={option.content} />
                 </span>
                 <span
                   className={`ml-auto pt-1 font-mono text-xs ${selected ? "text-accent" : "text-transparent"}`}

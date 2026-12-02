@@ -5,6 +5,7 @@ import Link from "next/link";
 import { getSessionToken } from "@/lib/session";
 import { supabase } from "@/lib/supabase/client";
 import type { PublicQuestion } from "@/lib/types";
+import { MathText } from "./MathText";
 
 type Result = {
   attempt_id: string;
@@ -31,7 +32,12 @@ type Props = {
   questions: PublicQuestion[];
 };
 
-export function QuizRunner({ quizId, quizTitle, passingScore, questions }: Props) {
+export function QuizRunner({
+  quizId,
+  quizTitle,
+  passingScore,
+  questions,
+}: Props) {
   const [phase, setPhase] = useState<"form" | "quiz" | "result">("form");
   const [name, setName] = useState("");
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -51,12 +57,15 @@ export function QuizRunner({ quizId, quizTitle, passingScore, questions }: Props
 
     setLoading(true);
     setError(null);
-    const { data, error: rpcError } = await supabase.rpc("submit_quiz_attempt", {
-      p_quiz_id: quizId,
-      p_participant_name: cleanName,
-      p_session_token: token,
-      p_answers: answers,
-    });
+    const { data, error: rpcError } = await supabase.rpc(
+      "submit_quiz_attempt",
+      {
+        p_quiz_id: quizId,
+        p_participant_name: cleanName,
+        p_session_token: token,
+        p_answers: answers,
+      },
+    );
 
     if (rpcError) {
       setError(rpcError.message);
@@ -64,7 +73,9 @@ export function QuizRunner({ quizId, quizTitle, passingScore, questions }: Props
       return;
     }
 
-    const submitted = (Array.isArray(data) ? data[0] : data) as Result | undefined;
+    const submitted = (Array.isArray(data) ? data[0] : data) as
+      | Result
+      | undefined;
     if (!submitted) {
       setError("Hasil latihan tidak dapat disimpan. Silakan coba lagi.");
       setLoading(false);
@@ -96,8 +107,12 @@ export function QuizRunner({ quizId, quizTitle, passingScore, questions }: Props
     return (
       <div className="border border-dashed border-ink/25 bg-paper-light px-6 py-14 text-center">
         <span className="font-display text-4xl italic text-accent">*</span>
-        <p className="mt-3 font-display text-2xl">Belum ada soal pada paket ini.</p>
-        <p className="mt-2 text-sm text-muted">Admin belum menambahkan soal untuk latihan ini.</p>
+        <p className="mt-3 font-display text-2xl">
+          Belum ada soal pada paket ini.
+        </p>
+        <p className="mt-2 text-sm text-muted">
+          Admin belum menambahkan soal untuk latihan ini.
+        </p>
       </div>
     );
   }
@@ -114,7 +129,9 @@ export function QuizRunner({ quizId, quizTitle, passingScore, questions }: Props
           </span>
           <div>
             <p className="eyebrow">Sebelum mulai</p>
-            <h2 className="mt-1 font-display text-3xl leading-none sm:text-4xl">Siap mengerjakan?</h2>
+            <h2 className="mt-1 font-display text-3xl leading-none sm:text-4xl">
+              Siap mengerjakan?
+            </h2>
             <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
               {questions.length} soal · KKM {passingScore} · pilihan ganda
             </p>
@@ -122,8 +139,8 @@ export function QuizRunner({ quizId, quizTitle, passingScore, questions }: Props
         </div>
 
         <p className="mt-5 max-w-xl text-sm leading-7 text-ink-soft">
-          Kamu tidak perlu login. Cukup isi nama supaya hasil latihan bisa ditampilkan. Nama dan
-          riwayat hanya disimpan di browser ini.
+          Kamu tidak perlu login. Cukup isi nama supaya hasil latihan bisa
+          ditampilkan. Nama dan riwayat hanya disimpan di browser ini.
         </p>
 
         <form
@@ -181,7 +198,8 @@ export function QuizRunner({ quizId, quizTitle, passingScore, questions }: Props
                   </>
                 ) : (
                   <>
-                    Belum lulus. <span className="italic text-accent">Coba lagi.</span>
+                    Belum lulus.{" "}
+                    <span className="italic text-accent">Coba lagi.</span>
                   </>
                 )}
               </h2>
@@ -191,7 +209,11 @@ export function QuizRunner({ quizId, quizTitle, passingScore, questions }: Props
                   : "Tidak apa-apa. Lihat pembahasan di bawah, pahami polanya, lalu kerjakan sekali lagi."}
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
-                <button type="button" onClick={restart} className="btn btn-accent">
+                <button
+                  type="button"
+                  onClick={restart}
+                  className="btn btn-accent"
+                >
                   Kerjakan lagi
                 </button>
                 <Link href="/latihan" className="btn btn-outline">
@@ -222,7 +244,9 @@ export function QuizRunner({ quizId, quizTitle, passingScore, questions }: Props
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt className="text-paper/45">Status</dt>
-                  <dd className={result.passed ? "text-highlight" : "text-accent"}>
+                  <dd
+                    className={result.passed ? "text-highlight" : "text-accent"}
+                  >
                     {result.passed ? "Lulus" : "Perlu diulang"}
                   </dd>
                 </div>
@@ -236,14 +260,21 @@ export function QuizRunner({ quizId, quizTitle, passingScore, questions }: Props
             <div className="flex flex-col gap-3 border-b border-ink/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="eyebrow">Lembar pembahasan</p>
-                <h3 className="mt-1 font-display text-3xl leading-none">Pembahasan</h3>
+                <h3 className="mt-1 font-display text-3xl leading-none">
+                  Pembahasan
+                </h3>
               </div>
-              <span className="stamp self-start sm:self-auto">Baca sampai habis</span>
+              <span className="stamp self-start sm:self-auto">
+                Baca sampai habis
+              </span>
             </div>
 
             <div className="divide-y divide-ink/10">
               {review.map((row, index) => (
-                <div key={index} className="grid gap-3 py-5 sm:grid-cols-[40px_1fr]">
+                <div
+                  key={index}
+                  className="grid gap-3 py-5 sm:grid-cols-[40px_1fr]"
+                >
                   <span
                     className={`grid h-8 w-8 place-items-center border font-mono text-xs font-bold ${
                       row.is_correct
@@ -293,20 +324,24 @@ export function QuizRunner({ quizId, quizTitle, passingScore, questions }: Props
     <div className="border border-ink bg-paper-light">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/15 bg-paper px-4 py-3 sm:px-6">
         <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-ink-soft">
-          Soal {String(current + 1).padStart(2, "0")} / {String(questions.length).padStart(2, "0")}
+          Soal {String(current + 1).padStart(2, "0")} /{" "}
+          {String(questions.length).padStart(2, "0")}
         </p>
         <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
           {name} · {answered} dijawab
         </p>
       </div>
       <div className="h-1 bg-ink/10">
-        <div className="h-full bg-accent transition-all" style={{ width: `${progress}%` }} />
+        <div
+          className="h-full bg-accent transition-all"
+          style={{ width: `${progress}%` }}
+        />
       </div>
 
       <div className="p-5 sm:p-9">
         <p className="eyebrow">Pertanyaan</p>
         <h2 className="mt-3 max-w-3xl font-display text-2xl leading-tight text-ink sm:text-3xl">
-          {question.prompt}
+          <MathText text={question.prompt} />
         </h2>
 
         <div className="mt-7 space-y-2.5">
@@ -327,7 +362,10 @@ export function QuizRunner({ quizId, quizTitle, passingScore, questions }: Props
                   value={option.id}
                   checked={selected}
                   onChange={() =>
-                    setAnswers((previous) => ({ ...previous, [question.id]: option.id }))
+                    setAnswers((previous) => ({
+                      ...previous,
+                      [question.id]: option.id,
+                    }))
                   }
                   className="sr-only"
                 />
@@ -340,7 +378,9 @@ export function QuizRunner({ quizId, quizTitle, passingScore, questions }: Props
                 >
                   {option.label}
                 </span>
-                <span className="pt-1 text-sm leading-6 text-ink sm:text-[15px]">{option.content}</span>
+                <span className="pt-1 text-sm leading-6 text-ink sm:text-[15px]">
+                  {option.content}
+                </span>
                 <span
                   className={`ml-auto pt-1 font-mono text-xs ${selected ? "text-accent" : "text-transparent"}`}
                   aria-hidden
